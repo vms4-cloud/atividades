@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI OS - Gestão de Performance</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c7c7c7; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 h-screen flex flex-col overflow-hidden">
+
+    <!-- HEADER (Static) -->
+    <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-20 flex-shrink-0">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('dashboard')">
+            <div class="bg-indigo-600 text-white p-1.5 rounded-lg">
+                <i data-lucide="target" class="w-5 h-5"></i>
+            </div>
+            <span class="text-lg font-bold text-gray-800 tracking-tight">KPI OS</span>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-md border border-gray-200 cursor-pointer hover:bg-gray-100 transition">
+                <i data-lucide="calendar" class="w-4 h-4 text-gray-500"></i>
+                <span class="text-sm font-medium text-gray-700">Julho 2026</span>
+            </div>
+            
+            <div class="flex items-center gap-3 border-l pl-6 border-gray-200">
+                <button class="relative p-2 text-gray-400 hover:text-indigo-600 transition">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+                </button>
+                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-xs border border-indigo-200 cursor-pointer">
+                    AL
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        
+        <!-- SIDEBAR (Static) -->
+        <aside class="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 h-full flex-shrink-0">
+            <nav class="p-4 space-y-1" id="sidebar-nav">
+                <!-- Navigation items injected via JS -->
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main id="app-content" class="flex-1 overflow-auto bg-gray-50 p-6 relative">
+            <!-- Content injected via JS -->
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA ---
+        const KPI_DATA = [
+            {
+                id: 1,
+                name: "Custo de Aquisição (CAC)",
+                area: "Marketing",
+                owner: "Fernanda Silva",
+                value: 145.50,
+                target: 120.00,
+                unit: "R$",
+                status: "risk",
+                history: [115, 118, 122, 130, 135, 145.50],
+                lastAnalysis: "Aumento no CPC do Google Ads devido à concorrência sazonal.",
+                actions: [
+                    { id: 101, title: "Revisar palavras-chave negativas", owner: "João P.", status: "done", deadline: "15/07" },
+                    { id: 102, title: "Testar novos criativos no Meta Ads", owner: "Ana L.", status: "in-progress", deadline: "20/07" }
+                ]
+            },
+            {
+                id: 2,
+                name: "NPS Global",
+                area: "Customer Success",
+                owner: "Roberto Almeida",
+                value: 68,
+                target: 75,
+                unit: "",
+                status: "attention",
+                history: [72, 73, 71, 70, 69, 68],
+                lastAnalysis: "Queda leve devido a atrasos na entrega logística na região Sul.",
+                actions: [
+                    { id: 201, title: "Reunião com operador logístico", owner: "Carlos M.", status: "open", deadline: "18/07" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Receita Recorrente (MRR)",
+                area: "Vendas",
+                owner: "Juliana Costa",
+                value: 450,
+                target: 440,
+                unit: "k",
+                status: "on-track",
+                history: [410, 420, 425, 435, 442, 450],
+                lastAnalysis: "Batemos a meta devido ao fechamento da conta Enterprise X.",
+                actions: []
+            },
+            {
+                id: 4,
+                name: "Churn Rate",
+                area: "Customer Success",
+                owner: "Roberto Almeida",
+                value: 2.1,
+                target: 1.5,
+                unit: "%",
+                status: "risk",
+                history: [1.2, 1.3, 1.4, 1.8, 1.9, 2.1],
+                lastAnalysis: "Churn involuntário aumentou por falhas no gateway de pagamento.",
+                actions: [
+                    { id: 401, title: "Migração de gateway", owner: "Tech Team", status: "in-progress", deadline: "30/07" }
+                ]
+            },
+            {
+                id: 5,
+                name: "Lead Time de Dev",
+                area: "Tecnologia",
+                owner: "Marcos T.",
+                value: 4,
+                target: 5,
+                unit: "dias",
+                status: "on-track",
+                history: [7, 6, 5.5, 5, 4.5, 4],
+                lastAnalysis: "Otimização do pipeline de CI/CD surtiu efeito.",
+                actions: []
+            }
+        ];
+
+        const LIBRARY_TEMPLATES = [
+            { id: 1, name: "LTV (Lifetime Value)", area: "Vendas/CS", description: "Valor total que um cliente gasta durante seu relacionamento com a empresa." },
+            { id: 2, name: "Turnover", area: "RH", description: "Taxa de rotatividade de funcionários em um determinado período." },
+            { id: 3, name: "Cash Burn Rate", area: "Financeiro", description: "Velocidade com que a empresa consome seu capital disponível." },
+            { id: 4, name: "SLA de Atendimento", area: "Suporte", description: "Percentual de chamados atendidos dentro do prazo acordado." },
+            { id: 5, name: "Taxa de Conversão", area: "Marketing", description: "Percentual de visitantes que realizam uma ação desejada." }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentScreen = 'dashboard';
+        let selectedKpiId = null;
+
+        // --- COMPONENTS & HELPERS ---
+
+        // Helper: Generate Mini Chart SVG string
+        function getMiniChartSVG(data, color, width = 100, height = 40) {
+            if (!data || data.length === 0) return '';
+            const max = Math.max(...data);
+            const min = Math.min(...data);
+            const range = max - min || 1;
+            
+            const points = data.map((val, index) => {
+                const x = (index / (data.length - 1)) * width;
+                const y = height - ((val - min) / range) * height;
+                return `${x},${y}`;
+            }).join(' ');
+
+            const lastPointY = height - ((data[data.length-1] - min) / range) * height;
+
+            return `
+                <svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" class="overflow-visible">
+                    <polyline
+                        fill="none"
+                        stroke="${color}"
+                        stroke-width="2"
+                        points="${points}"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                    <circle cx="${width}" cy="${lastPointY}" r="3" fill="${color}" />
+                </svg>
+            `;
+        }
+
+        // Helper: Get Status Badge HTML
+        function getStatusBadge(status) {
+            const config = {
+                risk: { class: "bg-red-50 text-red-700 border-red-200", icon: "alert-circle", label: "Em Risco" },
+                attention: { class: "bg-amber-50 text-amber-700 border-amber-200", icon: "alert-triangle", label: "Atenção" },
+                "on-track": { class: "bg-emerald-50 text-emerald-700 border-emerald-200", icon: "check-circle-2", label: "Na Meta" }
+            };
+            const c = config[status];
+            return `
+                <span class="flex items-center w-fit px-2.5 py-0.5 rounded-full text-xs font-medium border ${c.class}">
+                    <i data-lucide="${c.icon}" class="w-3 h-3 mr-1"></i>
+                    ${c.label}
+                </span>
+            `;
+        }
+
+        // --- RENDERING FUNCTIONS ---
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            const isActive = (screen) => currentScreen === screen ? 'bg-indigo-50 text-indigo-700 bg-indigo-50' : 'text-gray-600 hover:bg-gray-50';
+            
+            nav.innerHTML = `
+                <button onclick="navigateTo('dashboard')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${isActive('dashboard')}">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    Dashboard Geral
+                </button>
+                <button onclick="navigateTo('kpi-list')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${isActive('kpi-list')}">
+                    <i data-lucide="list" class="w-4 h-4"></i>
+                    Lista de KPIs
+                </button>
+                <button onclick="navigateTo('actions')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${isActive('actions')}">
+                    <i data-lucide="check-square" class="w-4 h-4"></i>
+                    Planos de Ação
+                </button>
+                <button onclick="navigateTo('ritual')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${isActive('ritual')}">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    Rituais
+                </button>
+                <button onclick="navigateTo('library')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition ${isActive('library')}">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    Biblioteca
+                </button>
+            `;
+        }
+
+        // TELA 01: Dashboard Geral (Já implementada, mantida)
+        function renderDashboard() {
+            const riskCount = KPI_DATA.filter(k => k.status === 'risk').length;
+            const attentionCount = KPI_DATA.filter(k => k.status === 'attention').length;
+            const totalCount = KPI_DATA.length;
+
+            const sortedKPIs = [...KPI_DATA].sort((a, b) => {
+                const priority = { risk: 0, attention: 1, 'on-track': 2 };
+                return priority[a.status] - priority[b.status];
+            });
+
+            let tableRows = sortedKPIs.map(kpi => {
+                const chartColor = kpi.status === 'risk' ? '#ef4444' : (kpi.status === 'attention' ? '#f59e0b' : '#10b981');
+                return `
+                <tr onclick="navigateToDetail(${kpi.id})" class="hover:bg-gray-50 cursor-pointer transition group border-b border-gray-100 last:border-0">
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-gray-900 group-hover:text-indigo-600 transition">${kpi.name}</span>
+                            <span class="text-xs text-gray-400">${kpi.area}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${kpi.owner}</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex flex-col items-end">
+                            <span class="font-semibold text-gray-900">
+                                ${kpi.unit === 'R$' ? 'R$ ' : ''}${kpi.value}${kpi.unit !== 'R$' ? kpi.unit : ''}
+                            </span>
+                            <span class="text-xs text-gray-500">
+                                Meta: ${kpi.unit === 'R$' ? 'R$ ' : ''}${kpi.target}${kpi.unit !== 'R$' ? kpi.unit : ''}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 w-32">
+                        ${getMiniChartSVG(kpi.history, chartColor)}
+                    </td>
+                    <td class="px-6 py-4">
+                        ${getStatusBadge(kpi.status)}
+                    </td>
+                    <td class="px-6 py-4 text-right text-gray-400">
+                        <i data-lucide="chevron-right" class="w-5 h-5 ml-auto"></i>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            return `
+                <div class="max-w-7xl mx-auto space-y-8 animate-fade-in">
+                    <!-- Header Section -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Visão Geral</h1>
+                            <p class="text-gray-500 text-sm mt-1">Acompanhamento executivo de performance.</p>
+                        </div>
+                        <button onclick="navigateTo('ritual')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            Iniciar Ritual de Acompanhamento
+                        </button>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                            <p class="text-gray-500 text-sm font-medium">Total de KPIs</p>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span class="text-3xl font-bold text-gray-900">${totalCount}</span>
+                                <span class="text-xs text-gray-400">indicadores ativos</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-red-50 p-5 rounded-xl border border-red-100 shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i data-lucide="alert-circle" class="w-16 h-16 text-red-600"></i>
+                            </div>
+                            <p class="text-red-700 text-sm font-medium">KPIs em Risco</p>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span class="text-3xl font-bold text-red-700">${riskCount}</span>
+                                <span class="text-xs text-red-500">requerem atenção imediata</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 p-5 rounded-xl border border-amber-100 shadow-sm relative overflow-hidden">
+                            <div class="absolute top-0 right-0 p-4 opacity-10">
+                                <i data-lucide="alert-triangle" class="w-16 h-16 text-amber-600"></i>
+                            </div>
+                            <p class="text-amber-700 text-sm font-medium">KPIs em Atenção</p>
+                            <div class="mt-2 flex items-baseline gap-2">
+                                <span class="text-3xl font-bold text-amber-700">${attentionCount}</span>
+                                <span class="text-xs text-amber-600">monitoramento constante</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Critical KPIs List -->
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                            <h2 class="font-semibold text-gray-800">Painel de Indicadores</h2>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-3 font-medium">Indicador</th>
+                                    <th class="px-6 py-3 font-medium">Responsável</th>
+                                    <th class="px-6 py-3 font-medium text-right">Realizado vs Meta</th>
+                                    <th class="px-6 py-3 font-medium text-center">Tendência</th>
+                                    <th class="px-6 py-3 font-medium">Status</th>
+                                    <th class="px-6 py-3 font-medium"></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                    ${tableRows}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // TELA 02: Lista de KPIs
+        function renderKPIList() {
+            const cards = KPI_DATA.map(kpi => {
+                const chartColor = kpi.status === 'risk' ? '#ef4444' : (kpi.status === 'attention' ? '#f59e0b' : '#10b981');
+                return `
+                <div onclick="navigateToDetail(${kpi.id})" class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="bg-gray-100 text-gray-600 text-xs font-semibold px-2 py-1 rounded uppercase tracking-wide">
+                                ${kpi.area}
+                            </div>
+                            <button class="text-gray-400 hover:text-indigo-600">
+                                <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-bold text-gray-900 text-lg mb-1 leading-tight">${kpi.name}</h3>
+                        <p class="text-sm text-gray-500 mb-4 flex items-center gap-1">
+                            <i data-lucide="user" class="w-3 h-3"></i> ${kpi.owner}
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-end justify-between">
+                             <div>
+                                <span class="text-2xl font-bold text-gray-900">
+                                    ${kpi.unit === 'R$' ? 'R$ ' : ''}${kpi.value}${kpi.unit !== 'R$' ? kpi.unit : ''}
+                                </span>
+                                <div class="text-xs text-gray-400">Meta: ${kpi.unit === 'R$' ? 'R$ ' : ''}${kpi.target}${kpi.unit !== 'R$' ? kpi.unit : ''}</div>
+                             </div>
+                             ${getStatusBadge(kpi.status)}
+                        </div>
+                        <div class="pt-2 border-t border-gray-100">
+                             ${getMiniChartSVG(kpi.history, chartColor, 250, 40)}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="max-w-7xl mx-auto space-y-6 animate-fade-in">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <h1 class="text-2xl font-bold text-gray-900">Lista de Indicadores</h1>
+                        <button onclick="alert('Funcionalidade de Criação')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Criar novo KPI
+                        </button>
+                    </div>
+
+                    <!-- Filters & Search -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+                        <div class="relative w-full md:w-1/3">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" placeholder="Buscar por nome..." class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div class="flex gap-2 w-full md:w-auto overflow-x-auto">
+                            <select class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 outline-none focus:border-indigo-500 cursor-pointer">
+                                <option>Todas as Áreas</option>
+                                <option>Marketing</option>
+                                <option>Vendas</option>
+                                <option>Tecnologia</option>
+                            </select>
+                            <select class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 outline-none focus:border-indigo-500 cursor-pointer">
+                                <option>Todos os Responsáveis</option>
+                            </select>
+                            <select class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-700 outline-none focus:border-indigo-500 cursor-pointer">
+                                <option>Status: Todos</option>
+                                <option>Em Risco</option>
+                                <option>Atenção</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-6">
+                        ${cards}
+                    </div>
+                </div>
+            `;
+        }
+
+        // TELA 03: Detalhe do KPI (Já implementada, mantida)
+        function renderDetail(kpi) {
+            const chartColor = kpi.status === 'risk' ? '#dc2626' : (kpi.status === 'attention' ? '#d97706' : '#059669');
+            
+            let actionsHTML = '';
+            if (kpi.actions.length > 0) {
+                actionsHTML = kpi.actions.map(action => `
+                    <div class="border border-gray-100 rounded-lg p-3 hover:border-gray-300 transition bg-gray-50 group mb-3">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${action.status === 'done' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">
+                                ${action.status === 'done' ? 'Concluída' : 'Em andamento'}
+                            </span>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p class="text-sm font-medium text-gray-800 leading-tight mb-2">${action.title}</p>
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <div class="flex items-center gap-1">
+                                <div class="w-4 h-4 rounded-full bg-gray-200 flex items-center justify-center text-[8px] font-bold">
+                                    ${action.owner.charAt(0)}
+                                </div>
+                                ${action.owner}
+                            </div>
+                            <span>${action.deadline}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                actionsHTML = `
+                    <div class="text-center py-8 text-gray-400 border-2 border-dashed border-gray-100 rounded-lg">
+                        <p class="text-sm">Nenhuma ação registrada.</p>
+                        <button class="text-indigo-600 text-sm font-medium mt-2 hover:underline">Criar ação</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="max-w-5xl mx-auto space-y-6 animate-fade-in">
+                    <!-- Back Button -->
+                    <button onclick="navigateTo('dashboard')" class="flex items-center text-sm text-gray-500 hover:text-indigo-600 transition mb-4">
+                        <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i> Voltar para Dashboard
+                    </button>
+
+                    <!-- Header Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-3 mb-1">
+                                    <h1 class="text-2xl font-bold text-gray-900">${kpi.name}</h1>
+                                    ${getStatusBadge(kpi.status)}
+                                </div>
+                                <div class="flex items-center gap-4 text-sm text-gray-500">
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="users" class="w-4 h-4"></i> ${kpi.owner}
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> ${kpi.area}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-500 mb-1">Resultado Atual</div>
+                                <div class="text-4xl font-bold text-gray-900 tracking-tight">
+                                    ${kpi.unit === 'R$' ? 'R$ ' : ''}${kpi.value}${kpi.unit !== 'R$' ? kpi.unit : ''}
+                                </div>
+                                <div class="text-sm font-medium mt-1">
+                                    <span class="text-gray-400">Meta: </span>
+                                    <span class="text-gray-700">${kpi.unit === 'R$' ? 'R$ ' : ''}${kpi.target}${kpi.unit !== 'R$' ? kpi.unit : ''}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left Column: Chart & Analysis -->
+                        <div class="lg:col-span-2 space-y-6">
+                            
+                            <!-- Chart Section -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="font-semibold text-gray-800">Histórico de Performance</h3>
+                                    <div class="flex bg-gray-100 rounded-lg p-1 text-xs font-medium">
+                                        <button class="px-3 py-1 bg-white shadow-sm rounded-md text-gray-800">30 dias</button>
+                                        <button class="px-3 py-1 text-gray-500 hover:text-gray-700">60 dias</button>
+                                        <button class="px-3 py-1 text-gray-500 hover:text-gray-700">90 dias</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="h-64 w-full bg-gray-50 rounded-lg border border-gray-100 flex items-end p-4 relative overflow-hidden">
+                                    <div class="absolute inset-0 flex flex-col justify-between p-4 pointer-events-none">
+                                        <div class="border-b border-gray-200 w-full h-full border-dashed"></div>
+                                        <div class="border-b border-gray-200 w-full h-full border-dashed"></div>
+                                        <div class="border-b border-gray-200 w-full h-full border-dashed"></div>
+                                        <div class="border-b border-gray-200 w-full h-full border-dashed"></div>
+                                    </div>
+                                    
+                                    <div class="w-full h-full z-10">
+                                        ${getMiniChartSVG(kpi.history, chartColor, 600, 250)}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Analysis Section -->
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                                <h3 class="font-semibold text-gray-800 mb-4">Análise do Período</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                                            O que aconteceu? (Causa Raiz/Hipótese)
+                                        </label>
+                                        <textarea 
+                                            class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+                                            rows="3"
+                                        >${kpi.lastAnalysis}</textarea>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800 transition">
+                                            Salvar Análise
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Actions -->
+                        <div class="space-y-6">
+                            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 h-full flex flex-col">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-semibold text-gray-800">Planos de Ação</h3>
+                                    <button class="text-indigo-600 hover:bg-indigo-50 p-1 rounded transition">
+                                        <i data-lucide="plus" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+
+                                <div class="flex-1 space-y-3">
+                                    ${actionsHTML}
+                                </div>
+                                
+                                <button onclick="navigateTo('actions')" class="w-full mt-4 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition">
+                                    Ver todas as ações
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // TELA 04: Ritual de Acompanhamento
+        function renderRitual() {
+            // Filter only critical KPIs (Risk or Attention)
+            const criticalKPIs = KPI_DATA.filter(k => k.status === 'risk' || k.status === 'attention');
+            
+            const ritualItems = criticalKPIs.map(kpi => `
+                <div class="bg-white border border-gray-200 rounded-xl p-6 mb-4 shadow-sm">
+                    <div class="flex flex-col md:flex-row justify-between md:items-start gap-4 mb-4 border-b border-gray-100 pb-4">
+                        <div class="flex items-start gap-3">
+                             <div class="pt-1">${getStatusBadge(kpi.status)}</div>
+                             <div>
+                                <h3 class="font-bold text-lg text-gray-900">${kpi.name}</h3>
+                                <div class="text-sm text-gray-500">
+                                    Atual: <span class="font-semibold text-gray-900">${kpi.value}${kpi.unit}</span> 
+                                    vs Meta: ${kpi.target}${kpi.unit}
+                                </div>
+                             </div>
+                        </div>
+                        <div class="text-sm text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100">
+                            <strong>Última análise:</strong> "${kpi.lastAnalysis}"
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Comentário do Ritual</label>
+                            <input type="text" placeholder="Adicionar observação..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500 transition">
+                        </div>
+                        <div class="flex items-end">
+                            <label class="flex items-center gap-2 cursor-pointer bg-gray-50 hover:bg-gray-100 p-2 rounded-lg border border-gray-200 w-full transition select-none">
+                                <input type="checkbox" class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+                                <span class="text-sm font-medium text-gray-700">Revisado</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="max-w-4xl mx-auto space-y-6 animate-fade-in pb-10">
+                    <div class="flex flex-col md:flex-row justify-between items-center bg-indigo-900 text-white p-6 rounded-2xl shadow-lg">
+                        <div>
+                            <h1 class="text-2xl font-bold">Ritual Mensal - Julho</h1>
+                            <p class="text-indigo-200 text-sm mt-1">Revisão focada nos ${criticalKPIs.length} indicadores fora da meta.</p>
+                        </div>
+                        <button onclick="navigateTo('dashboard')" class="mt-4 md:mt-0 bg-white text-indigo-900 px-6 py-2.5 rounded-lg font-bold text-sm hover:bg-gray-100 transition shadow-md">
+                            Encerrar Ritual
+                        </button>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide ml-1">Pauta do dia</h2>
+                        ${ritualItems}
+                    </div>
+
+                    ${criticalKPIs.length === 0 ? `
+                        <div class="text-center py-12 bg-white rounded-xl border border-dashed border-gray-300">
+                            <i data-lucide="check-circle-2" class="w-12 h-12 text-green-500 mx-auto mb-3"></i>
+                            <h3 class="text-lg font-medium text-gray-900">Tudo certo por aqui!</h3>
+                            <p class="text-gray-500">Nenhum KPI crítico para revisão hoje.</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // TELA 05: Planos de Ação
+        function renderActionPlans() {
+            // Flatten all actions from all KPIs
+            const allActions = KPI_DATA.flatMap(kpi => 
+                kpi.actions.map(action => ({ ...action, kpiName: kpi.name, kpiId: kpi.id }))
+            );
+
+            const actionRows = allActions.map(action => `
+                <tr class="hover:bg-gray-50 border-b border-gray-100 last:border-0 transition">
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col">
+                            <span class="font-medium text-gray-900">${action.title}</span>
+                            <span onclick="navigateToDetail(${action.kpiId})" class="text-xs text-indigo-600 hover:underline cursor-pointer">Ref: ${action.kpiName}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${action.owner}</td>
+                    <td class="px-6 py-4 text-sm text-gray-600">${action.deadline}</td>
+                    <td class="px-6 py-4">
+                        <span class="text-xs font-bold uppercase px-2 py-1 rounded ${action.status === 'done' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">
+                            ${action.status === 'done' ? 'Concluída' : action.status === 'in-progress' ? 'Em Andamento' : 'Aberta'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="text-gray-400 hover:text-indigo-600 transition">
+                            <i data-lucide="edit-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="max-w-6xl mx-auto space-y-6 animate-fade-in">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">Planos de Ação</h1>
+                        <button class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                            <i data-lucide="filter" class="w-4 h-4"></i>
+                            Filtrar Ações
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                        <th class="px-6 py-3 font-medium">Ação / KPI</th>
+                                        <th class="px-6 py-3 font-medium">Responsável</th>
+                                        <th class="px-6 py-3 font-medium">Prazo</th>
+                                        <th class="px-6 py-3 font-medium">Status</th>
+                                        <th class="px-6 py-3 font-medium"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${actionRows}
+                                </tbody>
+                            </table>
+                        </div>
+                        ${allActions.length === 0 ? '<div class="p-8 text-center text-gray-500">Nenhuma ação encontrada.</div>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // TELA 06: Biblioteca de KPIs
+        function renderLibrary() {
+            const templateCards = LIBRARY_TEMPLATES.map(template => `
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:border-indigo-300 hover:shadow-md transition group flex flex-col h-full">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-1 rounded uppercase">
+                            ${template.area}
+                        </div>
+                        <i data-lucide="copy-plus" class="w-5 h-5 text-gray-300 group-hover:text-indigo-600 transition"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2">${template.name}</h3>
+                    <p class="text-sm text-gray-500 flex-grow mb-6 leading-relaxed">${template.description}</p>
+                    <button class="w-full border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-medium py-2 rounded-lg text-sm transition">
+                        Usar Modelo
+                    </button>
+                </div>
+            `).join('');
+
+            return `
+                <div class="max-w-7xl mx-auto space-y-6 animate-fade-in">
+                    <div class="text-center md:text-left mb-8">
+                        <h1 class="text-2xl font-bold text-gray-900">Biblioteca de Indicadores</h1>
+                        <p class="text-gray-500 text-sm mt-1">Padronize sua gestão utilizando modelos de mercado.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        ${templateCards}
+                        
+                        <!-- Add Custom Card -->
+                        <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:border-indigo-300 hover:bg-indigo-50 transition min-h-[200px]">
+                            <div class="bg-white p-3 rounded-full shadow-sm mb-3">
+                                <i data-lucide="plus" class="w-6 h-6 text-indigo-600"></i>
+                            </div>
+                            <h3 class="font-semibold text-gray-900">Criar Personalizado</h3>
+                            <p class="text-xs text-gray-500 mt-1 max-w-[150px]">Comece um indicador do zero</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- NAVIGATION & INIT ---
+
+        function navigateTo(screen) {
+            currentScreen = screen;
+            renderApp();
+        }
+
+        function navigateToDetail(kpiId) {
+            selectedKpiId = kpiId;
+            currentScreen = 'detail';
+            renderApp();
+        }
+
+        function renderApp() {
+            // Render Sidebar
+            renderSidebar();
+
+            // Render Main Content
+            const mainEl = document.getElementById('app-content');
+            
+            // Router
+            switch(currentScreen) {
+                case 'dashboard':
+                    mainEl.innerHTML = renderDashboard();
+                    break;
+                case 'detail':
+                    const kpi = KPI_DATA.find(k => k.id === selectedKpiId);
+                    mainEl.innerHTML = renderDetail(kpi);
+                    break;
+                case 'kpi-list':
+                    mainEl.innerHTML = renderKPIList();
+                    break;
+                case 'ritual':
+                    mainEl.innerHTML = renderRitual();
+                    break;
+                case 'actions':
+                    mainEl.innerHTML = renderActionPlans();
+                    break;
+                case 'library':
+                    mainEl.innerHTML = renderLibrary();
+                    break;
+                default:
+                    mainEl.innerHTML = renderDashboard();
+            }
+
+            // Re-initialize Icons
+            lucide.createIcons();
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderApp();
+        });
+
+    </script>
+</body>
+</html>
